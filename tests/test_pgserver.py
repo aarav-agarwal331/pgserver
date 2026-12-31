@@ -131,6 +131,21 @@ def test_get_server():
         finally:
             _kill_server(pid)
 
+@pytest.mark.parametrize("name", ["my data", "it's 100%25 & more?"])
+def test_special_characters_in_path(name):
+    """ Neither the shell nor the connection string may split or decode the path
+    """
+    if platform.system() == 'Windows' and '?' in name:
+        pytest.skip("not a valid folder name on Windows")
+
+    # a short parent folder, so the socket stays inside pgdata
+    with tempfile.TemporaryDirectory(dir=None if platform.system() == 'Windows' else '/tmp') as tmpdir:
+        pgdata = Path(tmpdir) / name
+        with pgserver.get_server(pgdata, cleanup_mode='delete') as pg:
+            _check_server(pg)
+            if platform.system() != 'Windows':
+                assert pg.get_postmaster_info().socket_dir == pg.pgdata
+
 def test_reentrant():
     with tempfile.TemporaryDirectory() as tmpdir:
         pid = None

@@ -11,6 +11,7 @@ import stat
 import psutil
 import datetime
 import shutil
+from urllib.parse import quote
 
 _logger = logging.getLogger('pgserver')
 
@@ -93,7 +94,7 @@ class PostmasterInfo:
             database = user
 
         if self.socket_dir is not None:
-            return f"postgresql://{user}:@/{database}?host={self.socket_dir}"
+            return f"postgresql://{user}:@/{database}?host={quote(str(self.socket_dir))}"
         elif self.port is not None:
             assert self.hostname is not None
             return f"postgresql://{user}:@{self.hostname}:{self.port}/{database}"
